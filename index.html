@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Global Table - 프리미엄 미식 큐레이션</title>
+    
+    <!-- 폰트: Pretendard -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css" />
+    <!-- 아이콘: FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* === 1. 디자인 시스템 (Variables) === */
+        :root {
+            --primary: #FF4757;       /* 브랜드 컬러 (코랄) */
+            --primary-dark: #E03B4B;
+            --secondary: #2F3542;     /* 다크 그레이 */
+            --text-main: #1E272E;
+            --text-sub: #808E9B;
+            --bg-body: #F1F2F6;
+            --white: #FFFFFF;
+            --border: #E5E8EB;
+            --radius-s: 8px;
+            --radius-m: 16px;
+            --radius-l: 24px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.08);
+            --container-width: 1100px;
+        }
+
+        /* 초기화 */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.5; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        button { border: none; background: none; cursor: pointer; font-family: inherit; }
+
+        /* 레이아웃 유틸리티 */
+        .container { max-width: var(--container-width); margin: 0 auto; padding: 0 20px; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .justify-between { justify-content: space-between; }
+        .items-center { align-items: center; }
+        .gap-10 { gap: 10px; }
+        .gap-20 { gap: 20px; }
+        .hidden { display: none !important; }
+        .text-primary { color: var(--primary); }
+        .font-bold { font-weight: 700; }
+        .font-heavy { font-weight: 800; }
+        
+        /* 가격 스타일링 (원화 부분 작게) */
+        .price-krw { font-size: 12px; color: #888; font-weight: 400; margin-left: 4px; }
+
+        /* === 2. 헤더 스타일 === */
+        header { 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border); 
+            position: sticky; top: 0; z-index: 1000; 
+            height: 70px;
+        }
+        .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 24px; color: var(--primary); letter-spacing: -0.5px; cursor: pointer; }
+        
+        .search-bar {
+            position: relative; width: 400px;
+        }
+        .search-input {
+            width: 100%; background: #F1F2F6; border: none; border-radius: 20px; 
+            padding: 10px 40px 10px 20px; font-size: 14px; transition: 0.2s;
+        }
+        .search-input:focus { background: #fff; box-shadow: 0 0 0 2px var(--primary); outline: none; }
+        .search-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #999; }
+
+        /* === 3. 히어로 & 지역 선택 === */
+        .hero-section {
+            position: relative;
+            background: linear-gradient(135deg, #2F3542, #1E272E);
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1600');
+            background-size: cover; background-position: center;
+            opacity: 0.2;
+        }
+        .hero-content { position: relative; z-index: 1; text-align: center; }
+        
+        /* 도시 원형 아이콘 */
+        .city-grid { display: flex; justify-content: center; gap: 20px; margin-top: 30px; flex-wrap: wrap; }
+        .city-item { 
+            width: 80px; display: flex; flex-direction: column; align-items: center; gap: 8px; 
+            cursor: pointer; transition: transform 0.2s; opacity: 0.7;
+        }
+        .city-item:hover, .city-item.active { transform: translateY(-5px); opacity: 1; }
+        .city-img { 
+            width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); 
+            background-size: cover; background-position: center; 
+        }
+        .city-item.active .city-img { border-color: var(--primary); box-shadow: 0 0 15px var(--primary); }
+        .city-name { font-size: 12px; font-weight: 600; }
+
+        /* === 4. 트렌드 랭킹 시스템 (핵심) === */
+        .section-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; }
+        .rank-title-area { display: flex; align-items: center; gap: 15px; }
+        
+        /* 드롭다운 */
+        .dropdown-wrapper { position: relative; }
+        .location-btn {
+            background: white; border: 1px solid var(--border); padding: 8px 16px; border-radius: 20px;
+            font-size: 14px; font-weight: 700; color: var(--secondary); cursor: pointer; display: flex; align-items: center; gap: 6px;
+            transition: 0.2s;
+        }
+        .location-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .dropdown-menu {
+            position: absolute; top: 45px; left: 0; background: white; border-radius: 12px;
+            box-shadow: var(--shadow-md); padding: 8px; width: 160px; z-index: 100;
+            border: 1px solid var(--border); animation: fadeIn 0.2s;
+        }
+        .dropdown-option { padding: 10px; font-size: 14px; border-radius: 8px; cursor: pointer; transition: 0.1s; display: flex; gap: 8px;}
+        .dropdown-option:hover { background: #FFF0F1; color: var(--primary); font-weight: 700; }
+
+        /* 카드 그리드 */
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+        @media (max-width: 1024px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { 
+            .grid-4 { grid-template-columns: 1fr; } 
+            .search-bar { display: none; }
+        }
+
+        /* 랭킹 카드 */
+        .rank-card {
+            background: white; border-radius: var(--radius-m); overflow: hidden;
+            box-shadow: var(--shadow-sm); transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative; border: 1px solid var(--border); cursor: pointer;
+        }
+        .rank-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-md); }
+        
+        .rank-badge {
+            position: absolute; top: 12px; left: 12px;
+            width: 32px; height: 32px; border-radius: 8px;
+            background: rgba(0,0,0,0.6); color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 14px; backdrop-filter: blur(4px); z-index: 2;
+        }
+        .rank-1 { background: linear-gradient(135deg, #FFD700, #FDB931); color: #fff; box-shadow: 0 4px 10px rgba(255, 215, 0, 0.4); }
+        .rank-2 { background: linear-gradient(135deg, #E0E0E0, #BDBDBD); color: #fff; }
+        .rank-3 { background: linear-gradient(135deg, #CD7F32, #A0522D); color: #fff; }
+
+        .card-img-wrap { height: 180px; position: relative; overflow: hidden; }
+        .card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .rank-card:hover .card-img { transform: scale(1.1); }
+        
+        .card-info { padding: 16px; }
+        .card-meta { display: flex; gap: 8px; font-size: 12px; color: var(--text-sub); margin-bottom: 6px; }
+        .card-tag { background: #F1F2F6; padding: 2px 6px; border-radius: 4px; }
+        
+        .rating-star { color: #FFB800; font-size: 13px; margin-right: 4px; }
+
+        /* === 5. 예산별 추천 (탭 UI) === */
+        .tab-container { margin-bottom: 60px; background: white; padding: 30px; border-radius: var(--radius-l); border: 1px solid var(--border); }
+        .tabs { display: flex; gap: 8px; margin-bottom: 25px; border-bottom: 1px solid #eee; padding-bottom: 15px; overflow-x: auto; }
+        .tab-btn {
+            padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; color: var(--text-sub);
+            transition: 0.2s; white-space: nowrap;
+        }
+        .tab-btn.active { background: var(--text-main); color: white; }
+        .tab-btn:hover:not(.active) { background: #f5f5f5; }
+
+        /* === 6. 상세 페이지 === */
+        .detail-header { position: relative; height: 350px; }
+        .detail-bg { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.8); }
+        .detail-overlay {
+            position: absolute; bottom: 0; left: 0; width: 100%; padding: 40px 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); color: white;
+        }
+        
+        .amenity-list { display: flex; gap: 15px; margin: 20px 0; padding: 20px 0; border-top: 1px solid #eee; border-bottom: 1px solid #eee; }
+        .amenity-item { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; color: #666; width: 60px;}
+        .amenity-icon { font-size: 20px; color: var(--text-main); }
+
+        /* === 7. 공통 버튼 === */
+        .btn-primary { 
+            background: var(--primary); color: white; width: 100%; padding: 16px; 
+            border-radius: 12px; font-weight: 700; font-size: 16px; 
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3); transition: 0.2s;
+        }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        
+        .btn-more {
+            display: block; margin: 40px auto; padding: 12px 40px; 
+            background: white; border: 1px solid #ddd; border-radius: 30px;
+            font-weight: 600; color: var(--text-main); transition: 0.2s;
+        }
+        .btn-more:hover { border-color: var(--text-main); background: var(--text-main); color: white; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+
+    </style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<header>
+    <div class="container nav-inner">
+        <div class="flex items-center gap-20">
+            <div class="logo" onclick="goToScreen('home')">Gourmet.</div>
+            <!-- PC 검색바 -->
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="지역, 식당 또는 음식을 검색해보세요">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            </div>
+        </div>
+        <div class="flex items-center gap-20" style="font-size: 14px; font-weight: 600;">
+            <a href="#">예약 내역</a>
+            <a href="#" style="color:var(--primary);">로그인</a>
+        </div>
+    </div>
+</header>
+
+<!-- === SCREEN: HOME === -->
+<div id="screen-home">
+    
+    <!-- 히어로 섹션 -->
+    <div class="hero-section">
+        <div class="hero-bg"></div>
+        <div class="container hero-content">
+            <h1 style="font-size: 36px; margin-bottom: 10px; font-weight: 800;">어디로 미식 여행을 떠나시나요?</h1>
+            <p style="opacity: 0.8; margin-bottom: 30px;">현지인도 줄 서는 글로벌 맛집 웨이팅 플랫폼</p>
+            
+            <!-- 도시 아이콘 (필터 역할) -->
+            <div class="city-grid">
+                <div class="city-item" onclick="updateCity('전세계', this)">
+                    <div class="city-img" style="background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=200');"></div>
+                    <span class="city-name">전세계</span>
+                </div>
+                <div class="city-item active" onclick="updateCity('도쿄', this)">
+                    <div class="city-img" style="background-image: url('https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=200');"></div>
+                    <span class="city-name">도쿄</span>
+                </div>
+                <div class="city-item" onclick="updateCity('뉴욕', this)">
+                    <div class="city-img" style="background-image: url('https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=200');"></div>
+                    <span class="city-name">뉴욕</span>
+                </div>
+                <div class="city-item" onclick="updateCity('파리', this)">
+                    <div class="city-img" style="background-image: url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=200');"></div>
+                    <span class="city-name">파리</span>
+                </div>
+                <div class="city-item" onclick="updateCity('방콕', this)">
+                    <div class="city-img" style="background-image: url('https://images.unsplash.com/photo-1504214208698-ea1916a2195a?w=200');"></div>
+                    <span class="city-name">방콕</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- === 1. 트렌드 랭킹 시스템 === -->
+        <section style="margin-bottom: 60px;">
+            <div class="section-header">
+                <div class="rank-title-area">
+                    <h2 style="font-size: 24px; font-weight: 800;">🏆 실시간 트렌드 랭킹</h2>
+                    
+                    <!-- 랭킹용 드롭다운 -->
+                    <div class="dropdown-wrapper">
+                        <div class="location-btn" onclick="toggleDropdown()">
+                            <span id="rank-city-label">도쿄</span> <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i>
+                        </div>
+                        <div id="rank-dropdown" class="dropdown-menu hidden">
+                            <div class="dropdown-option" onclick="changeRankingData('전세계')">🌍 전세계</div>
+                            <div class="dropdown-option" onclick="changeRankingData('도쿄')">🇯🇵 도쿄</div>
+                            <div class="dropdown-option" onclick="changeRankingData('뉴욕')">🇺🇸 뉴욕</div>
+                            <div class="dropdown-option" onclick="changeRankingData('파리')">🇫🇷 파리</div>
+                            <div class="dropdown-option" onclick="changeRankingData('방콕')">🇹🇭 방콕</div>
+                        </div>
+                    </div>
+                </div>
+                <a href="#" onclick="goToScreen('list')" style="font-size: 14px; color: #888; font-weight:600;">전체보기 <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+            <!-- 랭킹 카드 컨테이너 (JS로 주입) -->
+            <div id="ranking-container" class="grid-4">
+                <!-- Data will be loaded here -->
+            </div>
+        </section>
+
+        <!-- === 2. 예산별 추천 (화폐 단위 현지화 + 원화) === -->
+        <section class="tab-container">
+            <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 20px;">💰 예산별 추천 맛집</h2>
+            <div class="tabs">
+                <button class="tab-btn active">가성비</button>
+                <button class="tab-btn">캐주얼</button>
+                <button class="tab-btn">다이닝</button>
+                <button class="tab-btn">럭셔리</button>
+            </div>
+            
+            <div class="grid-4">
+                <!-- Static Cards for Budget -->
+                <div class="rank-card" onclick="goToScreen('detail')">
+                    <div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1559314809-0d155014e29e?w=600" class="card-img"></div>
+                    <div class="card-info">
+                        <div class="card-meta"><span class="card-tag">미슐랭 빕구르망</span><span>방콕</span></div>
+                        <h3 class="font-bold" style="font-size:16px; margin-bottom:5px;">팁싸마이 팟타이</h3>
+                        <div class="flex justify-between items-center">
+                            <span style="font-weight:600;">฿120<span class="price-krw">(약 4,800원)</span></span>
+                            <span class="text-sub" style="font-size:12px;"><i class="fa-solid fa-star rating-star"></i> 4.5 (890)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="rank-card" onclick="goToScreen('detail')">
+                    <div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1585507119565-38166c30f402?w=600" class="card-img"></div>
+                    <div class="card-info">
+                        <div class="card-meta"><span class="card-tag">로컬 맛집</span><span>하노이</span></div>
+                        <h3 class="font-bold" style="font-size:16px; margin-bottom:5px;">포 10 리꿕수</h3>
+                        <div class="flex justify-between items-center">
+                            <span style="font-weight:600;">₫70,000<span class="price-krw">(약 3,500원)</span></span>
+                            <span class="text-sub" style="font-size:12px;"><i class="fa-solid fa-star rating-star"></i> 4.7 (1.2k)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="rank-card" onclick="goToScreen('detail')">
+                    <div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1552611052-33e04de081de?w=600" class="card-img"></div>
+                    <div class="card-info">
+                        <div class="card-meta"><span class="card-tag">24시간</span><span>오사카</span></div>
+                        <h3 class="font-bold" style="font-size:16px; margin-bottom:5px;">이치란 라멘</h3>
+                        <div class="flex justify-between items-center">
+                            <span style="font-weight:600;">¥980<span class="price-krw">(약 8,800원)</span></span>
+                            <span class="text-sub" style="font-size:12px;"><i class="fa-solid fa-star rating-star"></i> 4.6 (3k)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="rank-card" onclick="goToScreen('detail')">
+                    <div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600" class="card-img"></div>
+                    <div class="card-info">
+                        <div class="card-meta"><span class="card-tag">전통 피자</span><span>나폴리</span></div>
+                        <h3 class="font-bold" style="font-size:16px; margin-bottom:5px;">다 미켈레</h3>
+                        <div class="flex justify-between items-center">
+                            <span style="font-weight:600;">€5<span class="price-krw">(약 7,500원)</span></span>
+                            <span class="text-sub" style="font-size:12px;"><i class="fa-solid fa-star rating-star"></i> 4.8 (5k)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- === SCREEN: LIST (전체보기 / 검색결과) === -->
+<div id="screen-list" class="container hidden" style="padding-top: 20px;">
+    <div style="margin-bottom: 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; color: #666;" onclick="goToScreen('home')">
+        <i class="fa-solid fa-arrow-left"></i> 돌아가기
+    </div>
+    <div class="flex justify-between items-end" style="margin-bottom: 30px; border-bottom:1px solid #eee; padding-bottom:20px;">
+        <div>
+            <h2 id="list-title" class="font-heavy" style="font-size: 28px;">도쿄 맛집 리스트</h2>
+            <p id="list-count" style="color:var(--text-sub); margin-top:5px;">12개의 매장을 찾았습니다.</p>
+        </div>
+        <div class="tabs" style="margin:0; border:none; padding:0;">
+            <button class="tab-btn active"><i class="fa-solid fa-sliders"></i> 필터</button>
+            <button class="tab-btn">평점순</button>
+            <button class="tab-btn">리뷰 많은순</button>
+        </div>
+    </div>
+
+    <!-- 리스트 컨테이너 -->
+    <div id="list-container" class="grid-4">
+        <!-- JS Loaded -->
+    </div>
+
+    <button id="btn-load-more" class="btn-more" onclick="loadMore()">맛집 더보기 <i class="fa-solid fa-chevron-down"></i></button>
+    <div style="height: 100px;"></div>
+</div>
+
+<!-- === SCREEN: DETAIL (상세 페이지) === -->
+<div id="screen-detail" class="hidden">
+    <div class="detail-header">
+        <img src="https://images.unsplash.com/photo-1600891964092-4316c288032e?w=1600" class="detail-bg">
+        <div class="detail-overlay">
+            <div class="container">
+                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                    <span style="background:var(--primary); padding:4px 8px; border-radius:4px; font-size:12px; font-weight:700;">베스트셀러</span>
+                    <span style="background:rgba(255,255,255,0.2); padding:4px 8px; border-radius:4px; font-size:12px;">영어 소통 가능</span>
+                </div>
+                <h1 style="font-size: 40px; font-weight: 800; margin-bottom: 10px;">Peter's Steak House</h1>
+                <div class="flex items-center gap-10" style="font-size: 14px;">
+                    <span style="color:#FFB800;"><i class="fa-solid fa-star"></i> 4.9</span>
+                    <span>(3,420 Reviews)</span>
+                    <span>•</span>
+                    <span>스테이크 · 브루클린</span>
+                </div>
+            </div>
+        </div>
+        <button onclick="goToScreen('list')" style="position: absolute; top: 20px; left: 20px; color: white; background: rgba(0,0,0,0.3); padding: 10px 15px; border-radius: 20px; backdrop-filter: blur(5px);">
+            <i class="fa-solid fa-arrow-left"></i> 뒤로가기
+        </button>
+    </div>
+
+    <div class="container detail-layout">
+        <!-- 왼쪽 콘텐츠 -->
+        <div>
+            <div class="gallery-grid">
+                <div class="gallery-item" style="background-image: url('https://images.unsplash.com/photo-1544025162-d76694265947?w=300');"></div>
+                <div class="gallery-item" style="background-image: url('https://images.unsplash.com/photo-1514326640560-7d063ef2aed5?w=300');"></div>
+                <div class="gallery-item" style="background-image: url('https://images.unsplash.com/photo-1559339352-11d035aa65de?w=300');"></div>
+                <div class="gallery-item" style="background-image: url('https://images.unsplash.com/photo-1550547660-d9450f859349?w=300'); position:relative;">
+                    <div style="position:absolute; width:100%; height:100%; background:rgba(0,0,0,0.5); border-radius:12px; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold;">+더보기</div>
+                </div>
+            </div>
+
+            <!-- 편의시설 아이콘 -->
+            <div class="amenity-list">
+                <div class="amenity-item"><i class="fa-solid fa-wifi amenity-icon"></i>와이파이</div>
+                <div class="amenity-item"><i class="fa-solid fa-square-parking amenity-icon"></i>주차가능</div>
+                <div class="amenity-item"><i class="fa-solid fa-wine-glass amenity-icon"></i>콜키지</div>
+                <div class="amenity-item"><i class="fa-solid fa-chair amenity-icon"></i>단체석</div>
+            </div>
+
+            <h3 class="font-bold" style="font-size: 20px; margin-bottom: 20px;">🍽️ 대표 메뉴</h3>
+            <div style="margin-bottom: 40px;">
+                <div class="flex justify-between items-center" style="padding: 15px 0; border-bottom: 1px solid #f0f0f0;">
+                    <div>
+                        <div class="font-bold">Porterhouse for Two</div>
+                        <div style="font-size:13px; color:#888;">드라이에이징 티본 스테이크 (2인)</div>
+                    </div>
+                    <div class="font-bold text-primary">$135<span class="price-krw">(약 18만원)</span></div>
+                </div>
+                <div class="flex justify-between items-center" style="padding: 15px 0; border-bottom: 1px solid #f0f0f0;">
+                    <div>
+                        <div class="font-bold">Creamed Spinach</div>
+                        <div style="font-size:13px; color:#888;">부드러운 시금치 크림 소스</div>
+                    </div>
+                    <div class="font-bold text-primary">$14<span class="price-krw">(약 1.9만원)</span></div>
+                </div>
+            </div>
+            
+            <div style="background: #F8F9FA; padding: 25px; border-radius: 16px; margin-bottom: 50px;">
+                <h4 style="font-weight: 700; margin-bottom: 10px;">💡 방문 전 TIP</h4>
+                <ul style="padding-left: 20px; font-size: 14px; color: #555; line-height: 1.8;">
+                    <li>예약 시간 15분 전 도착을 권장합니다.</li>
+                    <li>현금 또는 AMEX 카드 결제만 가능합니다.</li>
+                    <li>드레스 코드는 스마트 캐주얼입니다.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 오른쪽 Sticky 예약창 -->
+        <div>
+            <div class="sticky-booking">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <span style="font-size: 14px; color: #666;">현재 현지 대기</span>
+                    <div style="font-size: 32px; font-weight: 800; color: var(--primary);">8팀</div>
+                    <span style="font-size: 12px; color: #999;">예상 대기 시간: 약 45분</span>
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <label class="font-bold" style="font-size:13px; display:block; margin-bottom:5px;">날짜</label>
+                    <input type="date" style="width:100%; padding:12px; border:1px solid #ddd; border-radius:8px;">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label class="font-bold" style="font-size:13px; display:block; margin-bottom:5px;">인원</label>
+                    <select style="width:100%; padding:12px; border:1px solid #ddd; border-radius:8px;">
+                        <option>2명</option>
+                        <option>3명</option>
+                        <option>4명</option>
+                    </select>
+                </div>
+                
+                <button class="btn-primary" onclick="alert('대기 신청이 완료되었습니다!')">원격 줄서기 ($5.00)</button>
+                <div style="text-align: center; font-size: 12px; color: #999; margin-top: 15px;">
+                    <i class="fa-solid fa-shield-halved"></i> 노쇼 방지 보증금이 포함됩니다.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // === DATA: 데이터 베이스 (가격 표시: 현지화폐 + (약 00만원)) ===
+    const db = {
+        '전세계': [
+            { name: '스시 지로', loc: '도쿄, 긴자', cat: '오마카세', score: 4.9, review: 1200, price: '¥30,000 (약 27만원)', img: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=600' },
+            { name: '피터스 스테이크', loc: '뉴욕, 브루클린', cat: '스테이크', score: 4.8, review: 3400, price: '$120 (약 16만원)', img: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?w=600' },
+            { name: '카페 드 플로르', loc: '파리, 생제르맹', cat: '브런치', score: 4.6, review: 980, price: '€15 (약 2.2만원)', img: 'https://images.unsplash.com/photo-1550966871-3ed3c47e2ce2?w=600' },
+            { name: '팁싸마이', loc: '방콕, 카오산', cat: '팟타이', score: 4.5, review: 2100, price: '฿120 (약 4,800원)', img: 'https://images.unsplash.com/photo-1559314809-0d155014e29e?w=600' },
+        ],
+        '도쿄': [
+            { name: '스시 지로', loc: '긴자', cat: '오마카세', score: 4.9, review: 1200, price: '¥30,000 (약 27만원)', img: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=600' },
+            { name: '이치란 라멘', loc: '시부야', cat: '라멘', score: 4.6, review: 5400, price: '¥980 (약 8,800원)', img: 'https://images.unsplash.com/photo-1552611052-33e04de081de?w=600' },
+            { name: '마이센', loc: '아오야마', cat: '돈카츠', score: 4.7, review: 890, price: '¥1,800 (약 1.6만원)', img: 'https://images.unsplash.com/photo-1606509176044-0b639912e75e?w=600' },
+            { name: '블루보틀', loc: '신주쿠', cat: '카페', score: 4.5, review: 320, price: '¥600 (약 5,400원)', img: 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?w=600' },
+            { name: '아후리 라멘', loc: '롯폰기', cat: '라멘', score: 4.5, review: 450, price: '¥1,200 (약 1만원)', img: 'https://images.unsplash.com/photo-1591814468924-caf88d1232e1?w=600' },
+            { name: '하브스', loc: '신주쿠', cat: '디저트', score: 4.6, review: 1200, price: '¥800 (약 7,200원)', img: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600' },
+            { name: '규카츠 모토무라', loc: '시부야', cat: '규카츠', score: 4.7, review: 2300, price: '¥1,500 (약 1.3만원)', img: 'https://images.unsplash.com/photo-1553621042-f6e147245754?w=600' },
+            { name: '요시노야', loc: '아키하바라', cat: '규동', score: 4.2, review: 500, price: '¥500 (약 4,500원)', img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=600' },
+            { name: '긴자 바이린', loc: '긴자', cat: '카츠샌드', score: 4.4, review: 600, price: '¥1,200 (약 1만원)', img: 'https://images.unsplash.com/photo-1616260196888-293e5a593006?w=600' },
+            { name: '츠키지 스시', loc: '츠키지시장', cat: '스시', score: 4.8, review: 1500, price: '¥3,500 (약 3.1만원)', img: 'https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=600' },
+            { name: '사보이 피자', loc: '아자부주반', cat: '피자', score: 4.6, review: 400, price: '¥2,500 (약 2.2만원)', img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600' },
+            { name: '야키토리 토리키', loc: '신주쿠', cat: '이자카야', score: 4.3, review: 200, price: '¥4,000 (약 3.6만원)', img: 'https://images.unsplash.com/photo-1605490483866-103328570346?w=600' }
+        ],
+        '뉴욕': [
+            { name: '피터스 스테이크', loc: '브루클린', cat: '스테이크', score: 4.9, review: 3400, price: '$120 (약 16만원)', img: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?w=600' },
+            { name: '조스 피자', loc: '소호', cat: '피자', score: 4.7, review: 5000, price: '$5 (약 7,000원)', img: 'https://images.unsplash.com/photo-1588315029754-2dd089d39a1a?w=600' },
+            { name: '쉑쉑버거', loc: '매디슨스퀘어', cat: '버거', score: 4.5, review: 8900, price: '$15 (약 2만원)', img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600' },
+            { name: '르 버나딘', loc: '맨해튼', cat: '프렌치', score: 4.9, review: 1200, price: '$200 (약 27만원)', img: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=600' },
+            { name: '할랄 가이즈', loc: '5번가', cat: '스트릿푸드', score: 4.4, review: 3000, price: '$10 (약 1.4만원)', img: 'https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=600' },
+            { name: '매그놀리아', loc: '그리니치', cat: '디저트', score: 4.3, review: 2500, price: '$6 (약 8,400원)', img: 'https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=600' },
+            { name: '베이글 스미스', loc: '윌리엄스버그', cat: '베이글', score: 4.6, review: 800, price: '$12 (약 1.6만원)', img: 'https://images.unsplash.com/photo-1518536109388-c89e2730623a?w=600' },
+            { name: '카츠 델리', loc: '로우어이스트', cat: '샌드위치', score: 4.7, review: 4200, price: '$25 (약 3.5만원)', img: 'https://images.unsplash.com/photo-1529042410759-befb1204b468?w=600' },
+            { name: '루크스 랍스터', loc: '플라자', cat: '해산물', score: 4.5, review: 1100, price: '$22 (약 3만원)', img: 'https://images.unsplash.com/photo-1551248429-40975aa4de74?w=600' },
+            { name: '일레븐 매디슨', loc: '매디슨', cat: '파인다이닝', score: 5.0, review: 500, price: '$350 (약 49만원)', img: 'https://images.unsplash.com/photo-1550966871-3ed3c47e2ce2?w=600' },
+            { name: '더 스미스', loc: '링컨센터', cat: '브런치', score: 4.4, review: 1500, price: '$30 (약 4.2만원)', img: 'https://images.unsplash.com/photo-1554679665-f5537f187268?w=600' },
+            { name: '타쿠멘', loc: '롱아일랜드', cat: '라멘', score: 4.5, review: 600, price: '$18 (약 2.5만원)', img: 'https://images.unsplash.com/photo-1591814468924-caf88d1232e1?w=600' }
+        ],
+        '파리': [
+            { name: '지라프 (Girafe)', loc: '에펠탑 뷰', cat: '해산물', score: 4.8, review: 1500, price: '€80 (약 11만원)', img: 'https://images.unsplash.com/photo-1502301103665-0b95cc738daf?w=600' },
+            { name: '카페 드 플로르', loc: '생제르맹', cat: '브런치', score: 4.5, review: 3200, price: '€15 (약 2.2만원)', img: 'https://images.unsplash.com/photo-1550966871-3ed3c47e2ce2?w=600' },
+            { name: '핑크 마마', loc: '몽마르뜨', cat: '이탈리안', score: 4.6, review: 2100, price: '€25 (약 3.7만원)', img: 'https://images.unsplash.com/photo-1505576391880-b3f9d713dc4f?w=600' },
+            { name: '라뒤레', loc: '샹젤리제', cat: '디저트', score: 4.4, review: 4000, price: '€10 (약 1.5만원)', img: 'https://images.unsplash.com/photo-1558326567-98ae2405596b?w=600' },
+            { name: '르 를래 드 랑트르', loc: '생제르맹', cat: '스테이크', score: 4.7, review: 1800, price: '€28 (약 4.2만원)', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600' },
+            { name: '부용 차티에', loc: '그랑불바르', cat: '프렌치', score: 4.3, review: 5000, price: '€15 (약 2.2만원)', img: 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=600' },
+            { name: '앙젤리나', loc: '루브르', cat: '디저트', score: 4.5, review: 2200, price: '€12 (약 1.8만원)', img: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=600' },
+            { name: '코코', loc: '오페라', cat: '다이닝', score: 4.6, review: 800, price: '€60 (약 9만원)', img: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600' },
+            { name: '오베르 마마', loc: '바스티유', cat: '피자', score: 4.7, review: 1200, price: '€18 (약 2.7만원)', img: 'https://images.unsplash.com/photo-1595295333158-4742f28fbd85?w=600' },
+            { name: '피에르 에르메', loc: '마레', cat: '디저트', score: 4.9, review: 1100, price: '€8 (약 1.2만원)', img: 'https://images.unsplash.com/photo-1569864358637-2d1d544bc1a3?w=600' },
+            { name: '세트', loc: '몽파르나스', cat: '프렌치', score: 4.8, review: 300, price: '€40 (약 6만원)', img: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=600' },
+            { name: '홀리벨리', loc: '10구', cat: '브런치', score: 4.6, review: 1500, price: '€20 (약 3만원)', img: 'https://images.unsplash.com/photo-1533777857889-4be7c70b33f7?w=600' }
+        ],
+        '방콕': [
+            { name: '팁싸마이', loc: '카오산', cat: '팟타이', score: 4.6, review: 3000, price: '฿120 (약 4,800원)', img: 'https://images.unsplash.com/photo-1559314809-0d155014e29e?w=600' },
+            { name: '쩨파이', loc: '올드타운', cat: '미슐랭', score: 4.8, review: 1500, price: '฿1,000 (약 4만원)', img: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=600' },
+            { name: '쏨분 씨푸드', loc: '시암', cat: '푸팟퐁커리', score: 4.5, review: 2200, price: '฿500 (약 2만원)', img: 'https://images.unsplash.com/photo-1626804475297-411d8c660180?w=600' },
+            { name: '애프터 유', loc: '통로', cat: '빙수', score: 4.7, review: 1800, price: '฿250 (약 1만원)', img: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=600' },
+            { name: '룽르엉', loc: '프롬퐁', cat: '국수', score: 4.6, review: 900, price: '฿60 (약 2,400원)', img: 'https://images.unsplash.com/photo-1617347454431-f49d7ff5c3b1?w=600' },
+            { name: '버티고 문바', loc: '사톤', cat: '루프탑', score: 4.8, review: 1100, price: '฿1,500 (약 6만원)', img: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=600' },
+            { name: '짜뚜짝 빠에야', loc: '짜뚜짝', cat: '스페인', score: 4.4, review: 500, price: '฿160 (약 6,400원)', img: 'https://images.unsplash.com/photo-1534080564583-6be75777b70a?w=600' },
+            { name: '블루 엘리펀트', loc: '사톤', cat: '다이닝', score: 4.7, review: 800, price: '฿2,000 (약 8만원)', img: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600' },
+            { name: '망고 탱고', loc: '시암', cat: '디저트', score: 4.2, review: 2500, price: '฿100 (약 4,000원)', img: 'https://images.unsplash.com/photo-1553279768-865429fa0078?w=600' },
+            { name: '노스이스트', loc: '실롬', cat: '타이', score: 4.5, review: 1300, price: '฿150 (약 6,000원)', img: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600' },
+            { name: '팩토리 커피', loc: '파야타이', cat: '카페', score: 4.7, review: 600, price: '฿120 (약 4,800원)', img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600' },
+            { name: '크루아 압손', loc: '민주기념탑', cat: '타이', score: 4.6, review: 700, price: '฿200 (약 8,000원)', img: 'https://images.unsplash.com/photo-1503764654157-72d979d9af2f?w=600' }
+        ]
+    };
+
+    // 상태 관리
+    let currentCity = '도쿄';
+    let displayLimit = 8;
+
+    // === 초기화 ===
+    window.onload = function() {
+        changeRankingData(currentCity); // 초기 랭킹 로드
+    };
+
+    // === 랭킹 시스템 로직 ===
+    function changeRankingData(city) {
+        const rankingContainer = document.getElementById('ranking-container');
+        const rankLabel = document.getElementById('rank-city-label');
+        const listContainer = document.getElementById('list-container');
+        const listTitle = document.getElementById('list-title');
+        
+        currentCity = city;
+        rankLabel.innerText = city;
+        toggleDropdown(); // 드롭다운 닫기
+
+        // 데이터 가져오기
+        const data = db[city] || [];
+        const top4 = data.slice(0, 4); // 상위 4개만 랭킹에 표시
+
+        // 1. 랭킹 카드 렌더링
+        rankingContainer.innerHTML = '';
+        top4.forEach((item, index) => {
+            const rankClass = index < 3 ? `rank-${index+1}` : 'rank-2';
+            // 가격 문자열 처리: 괄호 안의 내용을 작게 만듦
+            const formattedPrice = item.price.replace(/\((.*?)\)/, '<span class="price-krw">($1)</span>');
+
+            const html = `
+                <div class="rank-card fade-in" style="animation-delay: ${index * 0.1}s" onclick="goToScreen('detail')">
+                    <div class="rank-badge ${rankClass}">${index + 1}</div>
+                    <div class="card-img-wrap">
+                        <img src="${item.img}" class="card-img">
+                    </div>
+                    <div class="card-info">
+                        <div class="card-meta"><span class="card-tag">${item.cat}</span><span>${item.loc}</span></div>
+                        <h3 class="font-bold" style="font-size:16px; margin-bottom:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.name}</h3>
+                        <div class="flex justify-between items-center">
+                            <span style="font-weight:700; color:var(--text-main); font-size:14px;">${formattedPrice}</span>
+                            <span class="text-sub" style="font-size:12px;"><i class="fa-solid fa-star rating-star"></i> ${item.score} (${item.review})</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            rankingContainer.innerHTML += html;
+        });
+
+        // 2. 리스트 화면 데이터 준비 (렌더링은 goToScreen('list') 혹은 updateCity 호출 시)
+        listTitle.innerText = `${city} 맛집 리스트`;
+        document.getElementById('list-count').innerText = `${data.length}개의 매장을 찾았습니다.`;
+    }
+
+    // === 리스트 로직 ===
+    function renderList() {
+        const container = document.getElementById('list-container');
+        const data = db[currentCity] || [];
+        const itemsToShow = data.slice(0, displayLimit);
+        const btnMore = document.getElementById('btn-load-more');
+
+        container.innerHTML = '';
+        itemsToShow.forEach((item, index) => {
+            // 가격 포맷팅
+            const formattedPrice = item.price.replace(/\((.*?)\)/, '<span class="price-krw">($1)</span>');
+
+            const html = `
+                <div class="rank-card fade-in" style="animation-delay: ${index * 0.05}s" onclick="goToScreen('detail')">
+                    <div class="card-img-wrap">
+                        <img src="${item.img}" class="card-img">
+                    </div>
+                    <div class="card-info">
+                        <div class="card-meta"><span class="card-tag">${item.cat}</span><span>${item.loc}</span></div>
+                        <h3 class="font-bold" style="font-size:18px; margin-bottom:6px;">${item.name}</h3>
+                        <div class="flex justify-between items-center">
+                            <span style="font-weight:700; color:var(--text-main);">${formattedPrice}</span>
+                            <span class="text-sub" style="font-size:13px;"><i class="fa-solid fa-star rating-star"></i> ${item.score} (${item.review})</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += html;
+        });
+
+        if (displayLimit >= data.length) {
+            btnMore.classList.add('hidden');
+        } else {
+            btnMore.classList.remove('hidden');
+        }
+    }
+
+    // 도시 아이콘 클릭 시
+    function updateCity(city, element) {
+        document.querySelectorAll('.city-item').forEach(el => el.classList.remove('active'));
+        if(element) element.classList.add('active');
+        
+        displayLimit = 8;
+        changeRankingData(city);
+        goToScreen('list');
+    }
+
+    // 더보기 버튼
+    function loadMore() {
+        displayLimit += 4;
+        renderList();
+    }
+
+    // === 화면 전환 ===
+    function goToScreen(screenId) {
+        window.scrollTo(0, 0);
+        const screens = ['screen-home', 'screen-list', 'screen-detail'];
+        screens.forEach(id => document.getElementById(id).classList.add('hidden'));
+        document.getElementById('screen-' + screenId).classList.remove('hidden');
+
+        if (screenId === 'screen-list') {
+            renderList();
+        }
+    }
+
+    // === 드롭다운 ===
+    function toggleDropdown() {
+        const menu = document.getElementById('rank-dropdown');
+        menu.classList.toggle('hidden');
+    }
+    
+    // 외부 클릭 닫기
+    window.onclick = function(event) {
+        if (!event.target.closest('.dropdown-wrapper')) {
+            document.getElementById('rank-dropdown').classList.add('hidden');
+        }
+    }
+</script>
+
+</body>
+</html>
